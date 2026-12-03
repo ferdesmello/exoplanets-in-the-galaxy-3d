@@ -1,0 +1,546 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 12.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       158,          7]
+NotebookDataLength[     20853,        538]
+NotebookOptionsPosition[     19575,        513]
+NotebookOutlinePosition[     19917,        528]
+CellTagsIndexPosition[     19874,        525]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[TextData[{
+ StyleBox["Exoplanets in our galaxy", "Title"],
+ "\n\nThis Mathematica notebook:\n\n",
+ StyleBox["* loads exoplanet coordinate data from the  text files,\n* imports \
+and exports Milky Way imagery,\n* converts the data into visual formats,\n* \
+generates a 3D scatter plot of exoplanet positions with a textured Milky Way \
+overlay,\n* and creates a sky-map projection of galactic longitude/latitude \
+with exoplanet markers.", "Item"],
+ "\n\nIt is essentially a visualization notebook for displaying the processed \
+exoplanet positions on both 3D and flat map views of the Galaxy."
+}], "Text",
+ CellChangeTimes->{{3.990497162014673*^9, 3.990497184246991*^9}, {
+   3.990497263542988*^9, 3.9904972665915885`*^9}, {3.9904974451673903`*^9, 
+   3.9904974484329634`*^9}, 3.9904975016151533`*^9, {3.9904976348319535`*^9, 
+   3.990497669048467*^9}},ExpressionUUID->"9c6ad554-45b1-4fc0-afaf-\
+40a401631f99"],
+
+Cell[" ", "Text",
+ Editable->False,
+ Selectable->False,
+ CellFrame->{{0, 0}, {0, 0.5}},
+ ShowCellBracket->False,
+ CellMargins->{{0, 0}, {1, 1}},
+ CellElementSpacings->{"CellMinHeight"->1},
+ CellFrameMargins->0,
+ CellFrameColor->RGBColor[0, 0, 1],
+ CellSize->{
+  Inherited, 3},ExpressionUUID->"9cfe53d6-bebc-49b6-84ee-560ed05a75ff"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{"Load", " ", "images"}], "*)"}], "\[IndentingNewLine]", 
+  "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"SetDirectory", "[", 
+     RowBox[{"NotebookDirectory", "[", "]"}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"dataxyzGC", " ", "=", " ", 
+     RowBox[{"Import", "[", 
+      RowBox[{"\"\<./data/exoplanets_coordinates.txt\>\"", ",", 
+       RowBox[{"{", 
+        RowBox[{"\"\<Data\>\"", ",", "All", ",", 
+         RowBox[{"{", 
+          RowBox[{"1", ",", "2", ",", "3"}], "}"}]}], "}"}]}], "]"}]}], ";"}],
+    "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"dataLB", " ", "=", " ", 
+     RowBox[{"Import", "[", 
+      RowBox[{"\"\<./data/exoplanets_coordinates_l_b.txt\>\"", ",", 
+       RowBox[{"{", 
+        RowBox[{"\"\<Data\>\"", ",", "All", ",", 
+         RowBox[{"{", 
+          RowBox[{"1", ",", "2"}], "}"}]}], "}"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"MW", "=", 
+     RowBox[{"Image", "[", 
+      RowBox[{"ImageData", "[", 
+       RowBox[{
+       "Import", "[", "\"\<./images/The_best_Milky_Way_map_by_Gaia.jpg\>\"", 
+        "]"}], "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"MWsmall", "=", 
+     RowBox[{"Image", "[", 
+      RowBox[{"ImageData", "[", 
+       RowBox[{
+       "Import", "[", 
+        "\"\<./images/The_best_Milky_Way_map_by_Gaia_small.jpg\>\"", "]"}], 
+       "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"MWannotated", "=", 
+     RowBox[{"Image", "[", 
+      RowBox[{"ImageData", "[", 
+       RowBox[{
+       "Import", "[", 
+        "\"\<./images/The_best_Milky_Way_map_by_Gaia_labelled.jpg\>\"", "]"}],
+        "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"MWannotatedsmall", "=", 
+     RowBox[{"Image", "[", 
+      RowBox[{"ImageData", "[", 
+       RowBox[{
+       "Import", "[", 
+        "\"\<./images/The_best_Milky_Way_map_by_Gaia_labelled_small.jpg\>\"", 
+        "]"}], "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+   "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"MWSky", "=", 
+     RowBox[{"Image", "[", 
+      RowBox[{"ImageData", "[", 
+       RowBox[{"Import", "[", "\"\<./images/Milky_Way_edge_on.jpg\>\"", "]"}],
+        "]"}], "]"}]}], ";"}]}]}]], "Input",
+ CellChangeTimes->{{3.9590163783555756`*^9, 3.9590163819877057`*^9}, {
+   3.9590164525878906`*^9, 3.9590164535510187`*^9}, 3.9590233722999177`*^9, {
+   3.9593730689136186`*^9, 3.959373098783721*^9}, {3.9593758788008547`*^9, 
+   3.959375886081131*^9}, {3.959471087322008*^9, 3.959471123875258*^9}, {
+   3.9605796822769504`*^9, 3.96057977638708*^9}, 3.96057990996918*^9, {
+   3.9605827071380777`*^9, 3.960582713502016*^9}, {3.9904975125774117`*^9, 
+   3.990497513968323*^9}, {4.0052629614839907`*^9, 4.005262988955765*^9}, {
+   4.005263019854045*^9, 4.0052630266760235`*^9}, {4.005269095170657*^9, 
+   4.005269113260324*^9}},ExpressionUUID->"9e7e5e60-c0ea-41b5-a7da-\
+6e970047a37b"],
+
+Cell[" ", "Text",
+ Editable->False,
+ Selectable->False,
+ CellFrame->{{0, 0}, {0, 0.5}},
+ ShowCellBracket->False,
+ CellMargins->{{0, 0}, {1, 1}},
+ CellElementSpacings->{"CellMinHeight"->1},
+ CellFrameMargins->0,
+ CellFrameColor->RGBColor[0, 0, 1],
+ CellSize->{
+  Inherited, 3},ExpressionUUID->"6464dd6c-6e4d-4355-882e-6090d2084baa"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+   "Function", " ", "to", " ", "compute", " ", "alpha", " ", "channel"}], 
+   "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{
+     RowBox[{"makeTransparent", "[", "img_Image", "]"}], ":=", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"imagedata", ",", "max", ",", "alpha"}], "}"}], ",", 
+       RowBox[{
+        RowBox[{"imagedata", "=", 
+         RowBox[{"ImageData", "[", "img", "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"max", "=", 
+         RowBox[{"Max", "[", 
+          RowBox[{"Norm", "/@", 
+           RowBox[{"Flatten", "[", 
+            RowBox[{"imagedata", ",", "1"}], "]"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"(*", 
+         RowBox[{"More", " ", "robust", " ", "max", " ", "calculation"}], 
+         "*)"}], "\[IndentingNewLine]", 
+        RowBox[{"alpha", "=", 
+         RowBox[{"Map", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"3", " ", 
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"Norm", "[", "#", "]"}], "/", "max"}], ")"}], "^", 
+              "3"}]}], "&"}], ",", "imagedata", ",", 
+           RowBox[{"{", "2", "}"}]}], "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"SetAlphaChannel", "[", 
+         RowBox[{"img", ",", 
+          RowBox[{"Image", "[", 
+           RowBox[{"Clip", "[", "alpha", "]"}], "]"}]}], "]"}]}]}], "]"}]}], 
+    ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"Apply", " ", "and", " ", "export"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{"\"\<./images/MW_transparent_gaia.png\>\"", ",", 
+      RowBox[{"makeTransparent", "[", "MW", "]"}]}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{"\"\<./images/MW_transparent_small_gaia.png\>\"", ",", 
+      RowBox[{"makeTransparent", "[", "MWsmall", "]"}]}], "]"}], ";"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{"\"\<./images/MW_transparent_annotated_gaia.png\>\"", ",", 
+      RowBox[{"makeTransparent", "[", "MWannotated", "]"}]}], "]"}], ";"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{"\"\<./images/MW_transparent_annotated_small_gaia.png\>\"", ",", 
+      RowBox[{"makeTransparent", "[", "MWannotatedsmall", "]"}]}], "]"}], 
+    ";"}]}]}]], "Input",
+ CellChangeTimes->{
+  3.9590163933548355`*^9, {3.9593731192251453`*^9, 3.9593731371272516`*^9}, {
+   3.9593758905970325`*^9, 3.959375898742708*^9}, {3.9594711060799103`*^9, 
+   3.959471109648223*^9}, 3.990497515890662*^9, {4.005262997886217*^9, 
+   4.005263004965457*^9}, {4.005269131000564*^9, 
+   4.0052691419607844`*^9}},ExpressionUUID->"df5d03dd-0521-4dd0-94c6-\
+b73003da1b20"],
+
+Cell[" ", "Text",
+ Editable->False,
+ Selectable->False,
+ CellFrame->{{0, 0}, {0, 0.5}},
+ ShowCellBracket->False,
+ CellMargins->{{0, 0}, {1, 1}},
+ CellElementSpacings->{"CellMinHeight"->1},
+ CellFrameMargins->0,
+ CellFrameColor->RGBColor[0, 0, 1],
+ CellSize->{
+  Inherited, 3},ExpressionUUID->"4999590b-1400-429a-ab70-a41f06e2e708"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+   "Interactive", " ", "visualization", " ", "on", " ", "a", " ", "Milky", 
+    " ", "Way", " ", "illustration"}], "*)"}], "\[IndentingNewLine]", 
+  "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"Size", " ", "=", " ", "63500"}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"MW2", "=", 
+     RowBox[{"makeTransparent", "[", "MWannotatedsmall", "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"PlottyAll", "=", " ", 
+     RowBox[{"ListPointPlot3D", "[", 
+      RowBox[{
+       RowBox[{"{", "dataxyzGC", "}"}], ",", "\[IndentingNewLine]", 
+       RowBox[{"(*", 
+        RowBox[{
+         RowBox[{"AxesLabel", "\[Rule]", 
+          RowBox[{"{", 
+           RowBox[{
+           "\"\<X [ly]\>\"", ",", "\"\<Y [ly]\>\"", ",", " ", 
+            "\"\<Z [ly]\>\""}], "}"}]}], ","}], "*)"}], "\[IndentingNewLine]", 
+       RowBox[{"PlotRange", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"-", "Size"}], ",", "Size"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"-", "Size"}], ",", "Size"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"-", "Size"}], ",", "Size"}], "}"}]}], "}"}]}], ",", 
+       "\[IndentingNewLine]", 
+       RowBox[{"PlotRange", "\[Rule]", "All"}], ",", "\[IndentingNewLine]", 
+       RowBox[{"ImageSize", "\[Rule]", 
+        RowBox[{"Scaled", "[", "1.0", "]"}]}], ",", "\[IndentingNewLine]", 
+       RowBox[{"PlotStyle", "\[Rule]", 
+        RowBox[{"{", 
+         RowBox[{"Directive", "[", 
+          RowBox[{
+           RowBox[{"Opacity", "[", "1.0", "]"}], ",", "Green", ",", 
+           RowBox[{"PointSize", "[", ".003", "]"}]}], "]"}], "}"}]}], ",", 
+       "\[IndentingNewLine]", 
+       RowBox[{"BoxRatios", "\[Rule]", "1"}], 
+       RowBox[{"(*", 
+        RowBox[{
+         RowBox[{"Filling", "\[Rule]", "0"}], ","}], "*)"}], ",", 
+       "\[IndentingNewLine]", 
+       RowBox[{"Boxed", "\[Rule]", "False"}], ",", "\[IndentingNewLine]", 
+       RowBox[{"Axes", "\[Rule]", "False"}], ",", "\[IndentingNewLine]", 
+       RowBox[{"Background", "\[Rule]", "Black"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Galg", " ", "=", " ", 
+     RowBox[{"Graphics3D", "[", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"Texture", "[", "MW2", "]"}], ",", 
+        RowBox[{"Lighting", "\[Rule]", "\"\<Neutral\>\""}], ",", 
+        RowBox[{"Opacity", "[", "1.0", "]"}], ",", "\[IndentingNewLine]", 
+        RowBox[{"Polygon", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"-", "Size"}], ",", 
+              RowBox[{"-", "Size"}], ",", "0"}], "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"Size", ",", 
+              RowBox[{"-", "Size"}], ",", "0"}], "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"Size", ",", "Size", ",", "0"}], "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"-", "Size"}], ",", "Size", ",", "0"}], "}"}]}], "}"}], 
+          ",", "\[IndentingNewLine]", 
+          RowBox[{"VertexTextureCoordinates", "\[Rule]", 
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"0", ",", "0"}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"1", ",", "0"}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"1", ",", "1"}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"0", ",", "1"}], "}"}]}], "}"}]}]}], "]"}]}], "}"}], 
+      "]"}]}], ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"PN", "=", 
+     RowBox[{"Graphics3D", "[", 
+      RowBox[{"{", 
+       RowBox[{"White", ",", 
+        RowBox[{"PointSize", "[", "0.0", "]"}], ",", 
+        RowBox[{"Point", "[", 
+         RowBox[{"{", 
+          RowBox[{"0", ",", "0", " ", ",", 
+           RowBox[{"Size", "/", "2"}]}], "}"}], "]"}], ",", 
+        RowBox[{"Text", "[", 
+         RowBox[{
+          RowBox[{"Style", "[", 
+           RowBox[{"\"\<N\>\"", ",", "16"}], "]"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", 
+            RowBox[{"Size", "/", "2"}]}], "}"}]}], "]"}]}], "}"}], "]"}]}], 
+    ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"PS", "=", 
+     RowBox[{"Graphics3D", "[", 
+      RowBox[{"{", 
+       RowBox[{"White", ",", 
+        RowBox[{"PointSize", "[", "0.0", "]"}], ",", 
+        RowBox[{"Point", "[", 
+         RowBox[{"{", 
+          RowBox[{"0", ",", "0", " ", ",", 
+           RowBox[{
+            RowBox[{"-", "Size"}], "/", "2"}]}], "}"}], "]"}], ",", 
+        RowBox[{"Text", "[", 
+         RowBox[{
+          RowBox[{"Style", "[", 
+           RowBox[{"\"\<S\>\"", ",", "16"}], "]"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", 
+            RowBox[{
+             RowBox[{"-", "Size"}], "/", "2"}]}], "}"}]}], "]"}]}], "}"}], 
+      "]"}]}], ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"Show", "[", 
+    RowBox[{"{", 
+     RowBox[{"PlottyAll", ",", "Galg", ",", "PN"}], "}"}], "]"}]}]}]], "Input",
+ CellChangeTimes->{
+  3.959016403877827*^9, {3.9590164799078608`*^9, 3.959016553468145*^9}, {
+   3.9904975727309003`*^9, 3.9904976056340356`*^9}, {4.005263212554284*^9, 
+   4.0052632126271744`*^9}, {4.0052632619593067`*^9, 
+   4.0052632722841063`*^9}, {4.0052633163602886`*^9, 4.005263331447175*^9}, {
+   4.005263392239339*^9, 4.0052634278845773`*^9}, {4.005269123949735*^9, 
+   4.005269124150846*^9}},ExpressionUUID->"22dfda39-7ca5-4bfe-b1b1-\
+907393deba0d"],
+
+Cell[BoxData[""], "Input",
+ CellChangeTimes->{{4.005269223140466*^9, 
+  4.0052692231604366`*^9}},ExpressionUUID->"5587b348-b94f-45b8-8a10-\
+a7b30d049c73"]
+}, Open  ]],
+
+Cell[BoxData[""], "Input",
+ CellChangeTimes->{{4.0052640651720934`*^9, 
+  4.005264065188193*^9}},ExpressionUUID->"beac15be-0a22-49e4-8f96-\
+538a6b8a8484"],
+
+Cell[" ", "Text",
+ Editable->False,
+ Selectable->False,
+ CellFrame->{{0, 0}, {0, 0.5}},
+ ShowCellBracket->False,
+ CellMargins->{{0, 0}, {1, 1}},
+ CellElementSpacings->{"CellMinHeight"->1},
+ CellFrameMargins->0,
+ CellFrameColor->RGBColor[0, 0, 1],
+ CellSize->{
+  Inherited, 3},ExpressionUUID->"d91fd027-0c98-4a79-a626-fe29e23eba0f"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{"Endge", "-", 
+    RowBox[{
+    "on", " ", "projection", " ", "on", " ", "a", " ", "Milky", " ", "Way", 
+     " ", "picture"}]}], "*)"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"imageSize", "=", 
+     RowBox[{"ImageDimensions", "[", "MWSky", "]"}]}], ";"}], "\n", 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Wrap", " ", "l", " ", 
+      RowBox[{"to", "[", 
+       RowBox[{
+        RowBox[{"-", "180"}], ",", "180"}], "]"}]}], ",", 
+     RowBox[{
+      RowBox[{"flip", " ", "left"}], "-", 
+      RowBox[{
+      "right", " ", "by", " ", "subtracting", " ", "from", " ", "180"}]}]}], 
+    "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"lToX", "[", "l_", "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", "lCentered", "}"}], ",", 
+      RowBox[{
+       RowBox[{"lCentered", "=", 
+        RowBox[{"Mod", "[", 
+         RowBox[{
+          RowBox[{"l", "+", "180"}], ",", "360"}], "]"}]}], ";", 
+       RowBox[{"(*", 
+        RowBox[{
+         RowBox[{"now", " ", "l"}], "=", 
+         RowBox[{"0", " ", "at", " ", "center"}]}], "*)"}], 
+       RowBox[{"Rescale", "[", 
+        RowBox[{"lCentered", ",", 
+         RowBox[{"{", 
+          RowBox[{"360", ",", "0"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"0", ",", 
+           RowBox[{"imageSize", "[", 
+            RowBox[{"[", "1", "]"}], "]"}]}], "}"}]}], "]"}]}]}], "]"}]}], 
+   "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"Flip", " ", "latitude", " ", "so"}], " ", "-", 
+      RowBox[{"90", "\[Degree]", " ", "is", " ", "at", " ", "top"}]}], ",", 
+     " ", 
+     RowBox[{
+      RowBox[{"+", "90"}], "\[Degree]", " ", "at", " ", "bottom"}]}], "*)"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"bToY", "[", "b_", "]"}], ":=", 
+    RowBox[{"Rescale", "[", 
+     RowBox[{"b", ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"-", "90"}], ",", "90"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        RowBox[{"imageSize", "[", 
+         RowBox[{"[", "2", "]"}], "]"}]}], "}"}]}], "]"}]}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"pixelCoords", "=", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"lToX", "[", "#1", "]"}], ",", 
+         RowBox[{"bToY", "[", "#2", "]"}]}], "}"}], "&"}], "@@@", 
+      "dataLB"}]}], " ", ";"}], "\n", 
+   RowBox[{"Graphics", "[", "\[IndentingNewLine]", 
+    RowBox[{
+     RowBox[{"{", "\[IndentingNewLine]", 
+      RowBox[{
+       RowBox[{"Inset", "[", 
+        RowBox[{"MWSky", ",", 
+         RowBox[{"{", 
+          RowBox[{"0", ",", "0"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"Left", ",", "Bottom"}], "}"}], ",", "imageSize"}], "]"}], 
+       ",", "\[IndentingNewLine]", "Green", ",", 
+       RowBox[{"PointSize", "[", "0.002", "]"}], ",", 
+       RowBox[{"Point", "[", "pixelCoords", "]"}]}], "\[IndentingNewLine]", 
+      "}"}], ",", "\[IndentingNewLine]", 
+     RowBox[{"PlotRange", "\[Rule]", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", 
+          RowBox[{"imageSize", "[", 
+           RowBox[{"[", "1", "]"}], "]"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", 
+          RowBox[{"imageSize", "[", 
+           RowBox[{"[", "2", "]"}], "]"}]}], "}"}]}], "}"}]}], ",", 
+     "\[IndentingNewLine]", 
+     RowBox[{"ImageSize", "\[Rule]", 
+      RowBox[{"imageSize", "*", "0.3"}]}]}], "\[IndentingNewLine]", "]"}], 
+   "\n"}]}]], "Input",
+ CellChangeTimes->{{3.960579813684118*^9, 3.960579827697224*^9}, {
+   3.9605798692571096`*^9, 3.960579885887108*^9}, {3.9605799361369853`*^9, 
+   3.9605799370870647`*^9}, {3.9605801394176087`*^9, 3.960580152798258*^9}, {
+   3.9605801885474696`*^9, 3.960580251607295*^9}, 3.9605802873540325`*^9, {
+   3.9605803340696974`*^9, 3.9605803458574305`*^9}, {3.960580478305688*^9, 
+   3.9605805787872915`*^9}, {3.9605806236074924`*^9, 3.960580636217474*^9}, {
+   3.9605807615375767`*^9, 3.960580764757663*^9}, {3.9605813348303056`*^9, 
+   3.9605813568475633`*^9}, 3.960581455681636*^9, 3.9605815138648243`*^9, {
+   3.9605815912278605`*^9, 3.960581642270485*^9}, {3.9605817042978845`*^9, 
+   3.960581707277643*^9}, {3.9605817381576867`*^9, 3.9605817529680443`*^9}, {
+   3.9605819005177474`*^9, 3.9605819417980385`*^9}, 3.9605821235881615`*^9, {
+   3.9605822069779105`*^9, 3.9605822701755953`*^9}, {3.960582479567869*^9, 
+   3.9605824934388523`*^9}, {3.9605827196980658`*^9, 3.960582721177854*^9}, 
+   3.9605831997145853`*^9, {3.9605838946565228`*^9, 3.9605839052782965`*^9}, {
+   3.960584720788758*^9, 3.960584723661614*^9}, {3.990497524267848*^9, 
+   3.9904975658089247`*^9}},
+ CellLabel->"In[22]:=",ExpressionUUID->"366de3b3-6f98-4577-94cb-ed89fbb607e7"]
+},
+WindowSize->{1171, 958},
+WindowMargins->{{14, Automatic}, {3, Automatic}},
+FrontEndVersion->"12.0 for Microsoft Windows (64-bit) (April 8, 2019)",
+StyleDefinitions->"Default.nb"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[558, 20, 915, 15, 291, "Text",ExpressionUUID->"9c6ad554-45b1-4fc0-afaf-40a401631f99"],
+Cell[1476, 37, 331, 10, 6, "Text",ExpressionUUID->"9cfe53d6-bebc-49b6-84ee-560ed05a75ff"],
+Cell[1810, 49, 2995, 74, 380, "Input",ExpressionUUID->"9e7e5e60-c0ea-41b5-a7da-6e970047a37b"],
+Cell[4808, 125, 331, 10, 6, "Text",ExpressionUUID->"6464dd6c-6e4d-4355-882e-6090d2084baa"],
+Cell[5142, 137, 2857, 69, 399, "Input",ExpressionUUID->"df5d03dd-0521-4dd0-94c6-b73003da1b20"],
+Cell[8002, 208, 331, 10, 6, "Text",ExpressionUUID->"4999590b-1400-429a-ab70-a41f06e2e708"],
+Cell[CellGroupData[{
+Cell[8358, 222, 5718, 143, 734, "Input",ExpressionUUID->"22dfda39-7ca5-4bfe-b1b1-907393deba0d"],
+Cell[14079, 367, 154, 3, 28, InheritFromParent,ExpressionUUID->"5587b348-b94f-45b8-8a10-a7b30d049c73"]
+}, Open  ]],
+Cell[14248, 373, 154, 3, 28, "Input",ExpressionUUID->"beac15be-0a22-49e4-8f96-538a6b8a8484"],
+Cell[14405, 378, 331, 10, 6, "Text",ExpressionUUID->"d91fd027-0c98-4a79-a626-fe29e23eba0f"],
+Cell[14739, 390, 4832, 121, 552, "Input",ExpressionUUID->"366de3b3-6f98-4577-94cb-ed89fbb607e7"]
+}
+]
+*)
+

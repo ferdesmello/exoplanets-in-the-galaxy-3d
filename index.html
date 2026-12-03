@@ -418,10 +418,8 @@
         const imageCache = {};
         
         const preloadImages = [
-            './images/MW_transparent_preview.png',
-            './images/MW_transparent_annotated_preview.png',
-            './images/MW_transparent_small.png',
-            './images/MW_transparent_annotated_small.png'
+            './images/MW_transparent_preview_gaia.png',
+            './images/MW_transparent_annotated_preview_gaia.png'
         ];
 
         // Enhanced preloading with caching
@@ -440,7 +438,7 @@
 
         // Configuration
         const config = {
-            galaxySize: 136000,
+            galaxySize: 127000, //136000,
             pointSize: 100.0,
             rotationSpeed: 0.005
         };
@@ -491,7 +489,7 @@
             controls.enableDamping = true;
             controls.dampingFactor = 0.5;
             controls.minDistance = 50;
-            controls.maxDistance = 500000;
+            controls.maxDistance = 400000;
 
             // Galaxy mode listeners
             const galaxyModeRadios = document.querySelectorAll('input[name="galaxy-mode"]');
@@ -691,63 +689,89 @@
         }
 
         //-------------------------------------------------------------------------------
-        function createGalaxyPlane(showAnnotations = false, onDone = null) {
-            const loadingMsg = document.getElementById('loading-textures');
+        function removeGalaxyPlane() {
+            if (!galaxyPlane) return;
 
+            scene.remove(galaxyPlane);
+            galaxyPlane.geometry.dispose();
+            galaxyPlane.material.map?.dispose();
+            galaxyPlane.material.dispose();
+            galaxyPlane = null;
+        }
+
+        //-------------------------------------------------------------------------------
+        function updateGalaxyPlaneTexture(texture) {
+            if (galaxyPlane) {
+                if (galaxyPlane.material.map) {
+                    galaxyPlane.material.map.dispose();
+                }
+                galaxyPlane.material.map = texture;
+                galaxyPlane.material.needsUpdate = true;
+                galaxyPlane.material.transparent = true;
+                galaxyPlane.material.opacity = 1.0;
+                galaxyPlane.material.depthTest = true;
+                galaxyPlane.material.depthWrite = false;
+                galaxyPlane.renderOrder = 2;
+            } else {
+                const geometry = new THREE.PlaneGeometry(config.galaxySize, config.galaxySize);
+                const material = new THREE.MeshBasicMaterial({
+                    map: texture,
+                    transparent: true,
+                    opacity: 1.0,
+                    depthTest: true,
+                    depthWrite: true,
+                    side: THREE.DoubleSide
+                });
+                galaxyPlane = new THREE.Mesh(geometry, material);
+                galaxyPlane.rotation.x = -Math.PI / 2;
+                scene.add(galaxyPlane);
+            }
+        }
+
+        //-------------------------------------------------------------------------------
+        function getGalaxyImagePath(showAnnotations = false) {
+            const isMobile = window.matchMedia("(pointer: coarse)").matches;
+
+            if (showAnnotations) {
+                return isMobile
+                    ? './images/MW_transparent_annotated_small_gaia.png'
+                    : './images/MW_transparent_annotated_gaia.png';
+            }
+
+            return isMobile
+                ? './images/MW_transparent_small_gaia.png'
+                : './images/MW_transparent_gaia.png';
+        }
+
+        //-------------------------------------------------------------------------------
+        function createGalaxyPlane(showAnnotations = false, onDone = null, previewOnly = false) {
             const previewPath = showAnnotations
-                ? './images/MW_transparent_annotated_preview.png'
-                : './images/MW_transparent_preview.png';
-
-            const highResPath = showAnnotations
-                ? './images/MW_transparent_annotated_small.png'
-                : './images/MW_transparent_small.png';
+                ? './images/MW_transparent_annotated_preview_gaia.png'
+                : './images/MW_transparent_preview_gaia.png';
+            const highResPath = getGalaxyImagePath(showAnnotations);
 
             const textureLoader = new THREE.TextureLoader();
-
-            // Function to create or update galaxy plane with texture
-            function updateGalaxyPlaneTexture(texture) {
-                if (galaxyPlane) {
-                    // Dispose old texture to prevent memory leaks
-                    if (galaxyPlane.material.map) {
-                        galaxyPlane.material.map.dispose();
-                    }
-                    galaxyPlane.material.map = texture;
-                    galaxyPlane.material.needsUpdate = true;
-                    galaxyPlane.material.transparent = true;
-                    galaxyPlane.material.opacity = 1.0;
-                    galaxyPlane.material.depthTest = true;
-                    galaxyPlane.material.depthWrite = false;
-                    galaxyPlane.renderOrder = 2; // Render after exoplanets
-
-                } else {
-                    // Create new galaxy plane
-                    const geometry = new THREE.PlaneGeometry(config.galaxySize, config.galaxySize);
-                    const material = new THREE.MeshBasicMaterial({
-                        map: texture,
-                        transparent: true,
-                        opacity: 1.0,
-						depthTest: true,
-                        depthWrite: true,
-                        side: THREE.DoubleSide
-                    });
-                    galaxyPlane = new THREE.Mesh(geometry, material);
-                    galaxyPlane.rotation.x = -Math.PI / 2;
-                    scene.add(galaxyPlane);
-                }
-            }
 
             // Load low-res preview first (always show preview and loading)
             textureLoader.load(previewPath, (previewTexture) => {
                 updateGalaxyPlaneTexture(previewTexture);
-                
-                // Now load the full-resolution texture
-                textureLoader.load(highResPath, (hiResTexture) => {
-                    updateGalaxyPlaneTexture(hiResTexture);
-                    
-                    if (onDone) onDone();
+
+                // Let the renderer display the preview before replacing it.
+                requestAnimationFrame(() => {
+                    if (previewOnly) {
+                        if (onDone) onDone();
+                        return;
+                    }
+
+                    textureLoader.load(highResPath, (hiResTexture) => {
+                        updateGalaxyPlaneTexture(hiResTexture);
+
+                        if (onDone) onDone();
+                    });
                 });
             }, undefined, (error) => {
                 console.error('Error loading preview texture:', error);
+                if (previewOnly && onDone) onDone();
             });
         }
 
@@ -755,10 +779,21 @@
         function createGalaxyHeightMesh(onDone = null) {
             const textureLoader = new THREE.TextureLoader();
             const loadingMeshMsg = document.getElementById('loading-mesh');
+            let colorTextureLoaded = false;
+            let heightMeshCreated = false;
 
-            // Load BOTH images
-            const colorTexture = textureLoader.load('./images/MW_transparent_small.png');
-            const heightTexture = textureLoader.load('./images/MW_transparent_small_BW.png', (texture) => {
+            function finishLoading() {
+                if (colorTextureLoaded && heightMeshCreated && onDone) onDone();
+            }
+
+            const colorTexture = textureLoader.load(getGalaxyImagePath(), () => {
+                colorTextureLoaded = true;
+                finishLoading();
+            }, undefined, (error) => {
+                console.error('Error loading galaxy color texture:', error);
+            });
+
+            const heightTexture = textureLoader.load('./images/MW_transparent_small_BW_gaia.png', (texture) => {
                 const widthSegments = 512;
                 const heightSegments = 512;
 
@@ -806,7 +841,8 @@
                 galaxyHeightMesh.renderOrder = 3;
                 scene.add(galaxyHeightMesh);
 
-                if (onDone) onDone();
+                heightMeshCreated = true;
+                finishLoading();
 
                 }, undefined, (error) => {
                     // Hide loading message on error
@@ -815,18 +851,18 @@
         }
 
         //-------------------------------------------------------------------------------
-        async function createUnifiedCloudGalaxy() {
-            const loadingCloudMsg = document.getElementById('loading-cloud');
+        async function createUnifiedCloudGalaxy(cloudTexturePromise) {
             const textureLoader = new THREE.TextureLoader();
-            
-            // 1. LOAD TEXTURES
-            const cloudTexture = await textureLoader.loadAsync('./images/MW_transparent_small.png');
-            const nebulaTexture = await textureLoader.loadAsync('./images/MW_nebula_mask_small.png');
-            const sprite = textureLoader.load('./images/fuzzy_circle.png');
+
+            const cloudTexture = await cloudTexturePromise;
+            const [nebulaTexture, sprite] = await Promise.all([
+                textureLoader.loadAsync('./images/MW_nebula_mask_small_gaia.png'),
+                textureLoader.loadAsync('./images/fuzzy_circle_gaia.png')
+            ]);
 
             const isMobile = window.matchMedia("(pointer: coarse)").matches;
 
-            const starCount = isMobile ? 50000 : 150000;
+            const starCount = isMobile ? 50000 : 70000;
             const nebulaCount = isMobile ? 5000: 10000;
             const totalCount = starCount + nebulaCount;
 
@@ -862,7 +898,7 @@
                     let posZ = (ry / cloudTexture.image.height - 0.5) * config.galaxySize;
                     
                     let distFromCenter = Math.sqrt(posX*posX + posZ*posZ);
-                    let thickness = Math.max(200, 4000 * Math.exp(-distFromCenter / (config.galaxySize / 5)));
+                    let thickness = Math.max(150, 3000 * Math.exp(-distFromCenter / (config.galaxySize / 5)));
                     
                     let u1 = Math.random(), u2 = Math.random();
                     let posY = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2) * (thickness / 2);
@@ -1001,14 +1037,11 @@
                 blendDst: THREE.OneMinusSrcAlphaFactor
             });
 
-            galaxyCloud = new THREE.Points(geometry, unifiedMaterial);
-            galaxyCloud.userData.isVolumetric = true;
-            
-            galaxyCloud.renderOrder = 10; 
-            
-            scene.add(galaxyCloud);
-            
-            //hideAllLoadingMessages();
+            const cloud = new THREE.Points(geometry, unifiedMaterial);
+            cloud.userData.isVolumetric = true;
+            cloud.renderOrder = 10;
+
+            return cloud;
         }
         
         //-------------------------------------------------------------------------------
@@ -1057,12 +1090,12 @@
             geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
             geometry.setAttribute('customAlpha', new THREE.BufferAttribute(alphas, 1));
 
-            const sprite = new THREE.TextureLoader().load('./images/fuzzy_circle.png');
+            const sprite = new THREE.TextureLoader().load('./images/fuzzy_circle_gaia.png');
 
             const haloMaterial = new THREE.ShaderMaterial({
                 uniforms: {
                     pointTexture: { value: sprite },
-                    baseOpacity: { value: 0.004 }, // Very subtle
+                    baseOpacity: { value: 0.003 }, // Very subtle
                     pixelRatio: { value: Math.min(window.devicePixelRatio, 2) }
                 },
                 vertexShader: `
@@ -1117,10 +1150,7 @@
 
             if (is3D) {
                 // Remove 2D plane if exists
-                if (galaxyPlane) {
-                    scene.remove(galaxyPlane);
-                    galaxyPlane = null;
-                }
+                removeGalaxyPlane();
                 // Add 3D meshes
                 createGalaxyHeightMesh();
             } else {
@@ -1144,10 +1174,7 @@
             hideAllLoadingMessages();
 
             // Remove all existing galaxy objects
-            if (galaxyPlane) {
-                scene.remove(galaxyPlane);
-                galaxyPlane = null;
-            }
+            removeGalaxyPlane();
             if (galaxyHeightMesh) {
                 scene.remove(galaxyHeightMesh);
                 scene.remove(galaxyHeightMeshMirror);
@@ -1193,21 +1220,33 @@
                 case 'galaxy-3d-extruded':
                     if (starfield) starfield.visible = true;
                     showLoading('loading-mesh');
-                    createGalaxyHeightMesh(() => {
-                        hideAllLoadingMessages();
-                    });
+                    createGalaxyPlane(false, () => {
+                        createGalaxyHeightMesh(() => {
+                            removeGalaxyPlane();
+                            hideAllLoadingMessages();
+                        });
+                    }, true);
                     break;
 
                 case 'galaxy-3d-cloud':
                     if (starfield) starfield.visible = true;
                     showLoading('loading-cloud');
-                    createGalaxyPlane(false);
-                    createUnifiedCloudGalaxy()
-                        .then(() => {
-                            hideAllLoadingMessages();
-                        })
-                        .catch(err => console.error(err));
-                    galaxyHalo = createGalacticHalo();
+                    createGalaxyPlane(false, () => {
+                        const highResTexturePromise = new THREE.TextureLoader()
+                            .loadAsync(getGalaxyImagePath());
+                        Promise.all([
+                            createUnifiedCloudGalaxy(highResTexturePromise),
+                            highResTexturePromise
+                        ])
+                            .then(([cloud, highResTexture]) => {
+                                updateGalaxyPlaneTexture(highResTexture);
+                                galaxyCloud = cloud;
+                                scene.add(galaxyCloud);
+                                galaxyHalo = createGalacticHalo();
+                                hideAllLoadingMessages();
+                            })
+                            .catch(err => console.error(err));
+                    }, true);
                     break;
 
                 case 'galaxy-none':

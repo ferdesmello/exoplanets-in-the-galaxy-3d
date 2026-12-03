@@ -23,7 +23,7 @@ fname_eo = "./data/exoplanets_coordinates_l_b.txt"
 
 # Load the images
 # Illustration of the Milky Way galaxy face on
-MW_fo = Image.open("./images/Artist's_impression_of_the_Milky_Way_gna_small.jpg")
+MW_fo = Image.open("./images/The_best_Milky_Way_map_by_Gaia_small.jpg")
 
 # Picture of the Milky Way galaxy edge on (Equirectangular projection)
 MW_eo = Image.open("./images/Milky_Way_edge_on.jpg")
@@ -53,10 +53,9 @@ for line in fin :
     Zly.append((float(coordinates[2])))
 
 for i in range(len(Xly)) :
-    Xpx.append(1000 * (Xly[i]/68000) + 1000)
-    Ypx.append(1000 * (-Yly[i]/68000) + 1000)
-    Zpx.append(1000 * (Zly[i]/68000) + 1000)
-
+    Xpx.append(1000 * (Xly[i]/63500) + 1000)
+    Ypx.append(1000 * (-Yly[i]/63500) + 1000)
+    Zpx.append(1000 * (Zly[i]/63500) + 1000)
 #--------------------------------------------------------------------
 print('Reading from:', fname_eo)
 
@@ -116,7 +115,7 @@ for dot in range(len(lpx)):
 #--------------------------------------------------------------------
 print('Saving: ./images/MW_fo_dots.jpg and ./images/MW_eo_dots.jpg')
 
-MW_fo.save("./images/MW_fo_dots.jpg")
+MW_fo.save("./images/MW_fo_dots_gaia.jpg")
 MW_eo.save("./images/MW_eo_dots.jpg")
 
 #--------------------------------------------------------------------

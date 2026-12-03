@@ -16,6 +16,7 @@ import json
 
 #--------------------------------------------------------------------
 print('Starting...')
+print('Transforming...')
 
 # Read the text file and split it into lines
 with open("./data/exoplanets_coordinates.txt", "r") as f:
