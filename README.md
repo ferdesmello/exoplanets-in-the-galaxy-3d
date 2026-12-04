@@ -14,7 +14,7 @@ Date of the last (automatic) update: <!--LAST_UPDATE-->2026-12-03<!--END_LAST_UP
 
 ![Update Exoplanet Data](https://github.com/ferdesmello/exoplanets-in-the-galaxy-3d/actions/workflows/update.yml/badge.svg)
 
-[![Interactive visualization](./images/Visualization.jpeg)](https://ferdesmello.github.io/exoplanets-in-the-galaxy-3d)
+[![Interactive visualization](./images/visualization.jpg)](https://ferdesmello.github.io/exoplanets-in-the-galaxy-3d)
 
 ## Repository structure
 
@@ -71,9 +71,9 @@ Then open `http://localhost:8000`.
 
 ## The Images of our Galaxy
 
-The Illustration of our Galaxy comes from [here](https://www.eso.org/public/images/eso1339g/). The annotated version can be found [here](https://www.eso.org/public/images/eso1339e/). The edge on picture of our Galaxy comes from [here](https://www.eso.org/public/images/eso0932a/). The extruded galaxy is built from a low-resolution black-and-white (also in the folder _images_) version of the illustration, where the height of the mesh is set in function of how bright a pixel is in the image.
+The Illustrations of our Galaxy comes from [here](https://www.esa.int/media/the-best-milky-way-map-by-gaia). The edge-on picture of our Galaxy comes from [here](https://www.eso.org/public/images/eso0932a/). The extruded galaxy is built from a low-resolution black-and-white (also in the folder _images_) version of the illustration, where the height of the mesh is set in function of how bright a pixel is in the image.
 
-The images from Gaia come from [here](https://www.esa.int/media/the-best-milky-way-map-by-gaia).
+Originally, other illustrations for our galaxy were used: [here](https://www.eso.org/public/images/eso1339g/) and [here](https://www.eso.org/public/images/eso1339e/).
 
 ## Data
 
