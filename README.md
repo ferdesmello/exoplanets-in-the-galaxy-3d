@@ -14,7 +14,7 @@ Date of the last (automatic) update: <!--LAST_UPDATE-->2026-12-03<!--END_LAST_UP
 
 ![Update Exoplanet Data](https://github.com/ferdesmello/exoplanets-in-the-galaxy-3d/actions/workflows/update.yml/badge.svg)
 
-[![Interactive visualization](./images/visualization.jpg)](https://ferdesmello.github.io/exoplanets-in-the-galaxy-3d)
+[![Interactive visualization](./images/Visualization.jpg)](https://ferdesmello.github.io/exoplanets-in-the-galaxy-3d)
 
 ## Repository structure
 
