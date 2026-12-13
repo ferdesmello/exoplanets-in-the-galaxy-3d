@@ -1,4 +1,4 @@
-# Exoplanets in the Galaxy
+# Exoplanets in the Galaxy 3D
 
 ## Overview
 
@@ -6,7 +6,7 @@ Thousands of exoplanets have been discovered, most of them not so far from the S
 
 There have been <!--EXOPLANETS-->6473<!--EXOPLANETS--> exoplanets discovered around <!--STARS-->4865<!--STARS--> stars. But only <!--SDIST-->4837<!--SDIST--> of those stars have had their distances to us determined, totaling <!--PDIST-->6445<!--PDIST--> exoplanets in the visualization.
 
-Access the interactive visualization in your browser going [here](https://ferdesmello.github.io/exoplanets-in-the-galaxy-3d/) or clicking on the image below.
+Access the interactive visualization in your browser going to [https://ferdesmello.github.io/exoplanets-in-the-galaxy-3d/](https://ferdesmello.github.io/exoplanets-in-the-galaxy-3d/) or clicking on the image below.
 
 Also, the files are being update monthly with the newly discovered exoplanets in the [exoplanet archive](https://exoplanetarchive.ipac.caltech.edu/).
 
@@ -37,56 +37,84 @@ Date of the last (automatic) update: <!--LAST_UPDATE-->2026-12-03<!--END_LAST_UP
   
 ## What the code does
 
-### 1. Scraping the data
+The scripts and notebooks are intended to be run from the repository root, because their input and output paths are relative to it.
 
-Run **exoplanet_data.py** to retrieve data from [https://exoplanetarchive.ipac.caltech.edu](https://exoplanetarchive.ipac.caltech.edu) and build (or update) _Exoplanets_coordinates.txt_ and _exoplanets_coordinates_methods.txt_ with distance, position, and method of detection of every exoplanet (with estimated distance to us) discovered till now.
+### Refresh the exoplanet data
 
-### 2. Simple face-on and edge-on flat maps
+Install the Python dependencies, then run the data pipeline:
 
-Run **flat_maps.py** to retrieve data from _exoplanets_coordinates.txt_ and _Artist's_impression_of_the_Milky_Way_gna_small.jpg_ to make _MW_fo_dots.jpg_, 2D map of the distribution of exaplanets discovered in our Galaxy.
+```bash
+python -m pip install -r requirements.txt
+python exoplanet_data.py
+python flat_maps.py
+python data_transformer.py
+```
 
-![Representation of the positions of the exoplanets discovered in our Galaxy.](./images/MW_fo_dots_gaia.jpg)
+`exoplanet_data.py` downloads the current planetary-system data from the [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), keeps entries with known distances, converts their galactic positions to Cartesian coordinates, and writes the text data described below. It also updates the counts and update date in this README.
 
-It also retrieves data from _exoplanets_coordinates_l_b.txt_ and _Milky_Way_edge_on.jpg_ to make _MW_eo_dots.jpg_, another 2D map of the distribution of exaplanets discovered in our Galaxy.
+`flat_maps.py` overlays the planets on two static galaxy maps. Its face-on background is the Gaia image `images/The_best_Milky_Way_map_by_Gaia_small.jpg`; its edge-on background is `images/Milky_Way_edge_on.jpg`. It writes `images/MW_fo_dots_gaia.jpg` and `images/MW_eo_dots.jpg`.
 
-![Representation of the positions of the exoplanets discovered in our Galaxy.](./images/MW_eo_dots.jpg)
+`data_transformer.py` converts the coordinate text files into JSON. The interactive page currently reads `data/exoplanets_coordinates_methods.json`.
 
-### 3. From TXT to JSON
+These are also the three commands run by the monthly GitHub Actions workflow in `.github/workflows/update.yml`.
 
-Run **data_transformer.py** to retrieve data from _exoplanets_coordinates.txt_ and _exoplanets_coordinates_methods.txt_ and transform the data to JSON format in _exoplanets_coordinates.json_ and _exoplanets_coordinates_methods.json_. This is used in the interactive visualization.
+### Build the 3D galaxy images
 
-### 4. Semi-transparent PNGs
+The current 3D artwork is Gaia-based. Open `exoplanets_in_the_galaxy_3d_gaia.nb` in [Mathematica](https://www.wolfram.com/notebooks/) and evaluate its cells from the repository root to regenerate the transparent galaxy PNGs in `images/`. The website also uses the additional Gaia textures listed below.
 
-The images _MW_transparent.png_ and _MW_transparent_small.png_ may already be present. If not, you need to run **exoplanets_in_the_galaxy_3d.nb** ([Mathematica notebook](https://www.wolfram.com/notebooks/)) to create them and have a 3D visualization of the exoplanets.
+`exoplanets_in_the_galaxy_3d.nb` is the older notebook for the previous galaxy artwork. It is retained for reference; it does not generate the current Gaia-based website assets.
 
-### 5. Local visualization
+### Run the visualization locally
 
-Serve the project locally:
+After the data JSON and required image assets are present, start a static server from the repository root:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000`.
+Open `http://localhost:8000` in a browser. The visualization loads data and images from the local `data/` and `images/` folders; opening `index.html` directly as a file may prevent those requests from working.
 
-## The Images of our Galaxy
+## Data files
 
-The Illustrations of our Galaxy comes from [here](https://www.esa.int/media/the-best-milky-way-map-by-gaia). The edge-on picture of our Galaxy comes from [here](https://www.eso.org/public/images/eso0932a/). The extruded galaxy is built from a low-resolution black-and-white (also in the folder _images_) version of the illustration, where the height of the mesh is set in function of how bright a pixel is in the image.
+All generated data files are in `data/`.
 
-Originally, other illustrations for our galaxy were used: [here](https://www.eso.org/public/images/eso1339g/) and [here](https://www.eso.org/public/images/eso1339e/).
+| File | Created by | Contents and use |
+| --- | --- | --- |
+| `exoplanets_coordinates.txt` | `exoplanet_data.py` | One space-separated X, Y, Z position per planet with a known distance. Used by `flat_maps.py` and `data_transformer.py`. |
+| `exoplanets_coordinates_methods.txt` | `exoplanet_data.py` | Semicolon-separated X, Y, Z position and discovery method. Converted to JSON; the interactive page reads the JSON version. |
+| `exoplanets_coordinates_l_b.txt` | `exoplanet_data.py` | Space-separated galactic longitude and latitude. Used by `flat_maps.py` for the edge-on map. |
+| `exoplanets_coordinates.json` | `data_transformer.py` | JSON array of X, Y, Z positions, converted from `exoplanets_coordinates.txt`. Available for consumers that need coordinates without discovery methods. |
+| `exoplanets_coordinates_methods.json` | `data_transformer.py` | JSON array of X, Y, Z positions and discovery-method labels, with the Sun added as a reference point. This is the data file loaded by `index.html`. |
+| `last_update.txt` | `exoplanet_data.py` and the update workflow | Date of the latest data refresh. The page reads this file to show the update date. |
 
-## Data
+## Image files
 
-For exoplanet archive information in retrieving data, see:
+All image assets are in `images/`. The Gaia-based 3D page uses the `_gaia` galaxy, mask, and sprite assets; older artwork and work files are retained but are not used by the current page.
 
-### Some documentation
+| File | Purpose and use |
+| --- | --- |
+| `Artist's_impression_of_the_Milky_Way_gna.jpg` | Older, non-Gaia galaxy artwork retained for the legacy Mathematica notebook; not used by the current page. |
+| `Artist's_impression_of_the_Milky_Way_gna_annotated.jpg` | Annotated version of the older artwork, retained for the legacy notebook. |
+| `MW_eo_dots.jpg` | Generated edge-on map with exoplanet positions; output of `flat_maps.py`. |
+| `MW_fo_dots_gaia.jpg` | Generated Gaia-based face-on map with exoplanet positions; output of `flat_maps.py`. |
+| `MW_nebula_mask_small_gaia.png` | Small Gaia-based nebula mask loaded by `index.html` as a texture for the 3D nebula effect. |
+| `MW_transparent_annotated_gaia.png` | Full-size annotated transparent Gaia galaxy image used by the page when galaxy annotations are enabled on larger screens. |
+| `MW_transparent_annotated_preview_gaia.png` | Preview version of the annotated Gaia galaxy, preloaded and displayed while the full-size image is prepared. |
+| `MW_transparent_annotated_small_gaia.png` | Smaller annotated Gaia galaxy image used on mobile screens. |
+| `MW_transparent_gaia.png` | Full-size transparent Gaia galaxy image used by the page when annotations are off on larger screens. |
+| `MW_transparent_preview_gaia.png` | Preview version of the unannotated Gaia galaxy, preloaded and displayed while the full-size image is prepared. |
+| `MW_transparent_small_BW_gaia.png` | Small black-and-white Gaia image used by `index.html` as the height map for the 3D galaxy shape. |
+| `MW_transparent_small_gaia.png` | Smaller transparent Gaia galaxy image used on mobile screens when annotations are off. |
+| `Milky_Way_edge_on.jpg` | Edge-on galaxy background used by `flat_maps.py` and both Mathematica notebooks. |
+| `Nebula mask gaia.af` | Editable Gaia nebula-mask project file; a source/work file, not loaded by the page. |
+| `The_best_Milky_Way_map_by_Gaia.jpg` | Full-size Gaia source artwork used by the current Mathematica notebook to build the 3D galaxy image. |
+| `The_best_Milky_Way_map_by_Gaia_labelled.jpg` | Annotated Gaia source artwork used by the current Mathematica notebook for the labelled 3D image. |
+| `The_best_Milky_Way_map_by_Gaia_labelled_small.jpg` | Smaller annotated Gaia source artwork used by the current Mathematica notebook. |
+| `The_best_Milky_Way_map_by_Gaia_small.jpg` | Smaller Gaia source artwork used by `flat_maps.py` and the current Mathematica notebook. |
+| `Visualization.jpg` | Static thumbnail linked to the live visualization near the top of this README. |
+| `fuzzy_circle.psd` | Editable sprite artwork file retained in the image folder; not loaded by the current page. |
+| `fuzzy_circle_gaia.png` | Sprite texture loaded by `index.html` for the 3D nebula and planet-halo effects. |
 
-[https://exoplanetarchive.ipac.caltech.edu/applications/DocSet/index.html?doctree=/docs/docmenu.xml&startdoc=item_1_01](https://exoplanetarchive.ipac.caltech.edu/applications/DocSet/index.html?doctree=/docs/docmenu.xml&startdoc=item_1_01)
+The current Gaia galaxy artwork is from [ESA's Gaia Milky Way map](https://www.esa.int/media/the-best-milky-way-map-by-gaia). The edge-on image is from [ESO](https://www.eso.org/public/images/eso0932a/). The older galaxy illustrations came from [ESO image eso1339g](https://www.eso.org/public/images/eso1339g/) and [ESO image eso1339e](https://www.eso.org/public/images/eso1339e/).
 
-### How to use TAP and retrieve data
-
-[https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html](https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html)
-
-### And how to choose your table and data on TAP
-
-[https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html](https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html)
+For information about the archive query and its returned columns, see the [Exoplanet Archive documentation](https://exoplanetarchive.ipac.caltech.edu/applications/DocSet/index.html?doctree=/docs/docmenu.xml&startdoc=item_1_01), [TAP guide](https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html), and [planetary-systems table column reference](https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html).
