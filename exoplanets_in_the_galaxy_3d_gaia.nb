@@ -10,10 +10,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       158,          7]
-NotebookDataLength[     20853,        538]
-NotebookOptionsPosition[     19575,        513]
-NotebookOutlinePosition[     19917,        528]
-CellTagsIndexPosition[     19874,        525]
+NotebookDataLength[     20388,        522]
+NotebookOptionsPosition[     19341,        501]
+NotebookOutlinePosition[     19683,        516]
+CellTagsIndexPosition[     19640,        513]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
@@ -120,8 +120,8 @@ Cell[BoxData[
    3.9605827071380777`*^9, 3.960582713502016*^9}, {3.9904975125774117`*^9, 
    3.990497513968323*^9}, {4.0052629614839907`*^9, 4.005262988955765*^9}, {
    4.005263019854045*^9, 4.0052630266760235`*^9}, {4.005269095170657*^9, 
-   4.005269113260324*^9}},ExpressionUUID->"9e7e5e60-c0ea-41b5-a7da-\
-6e970047a37b"],
+   4.005269113260324*^9}},
+ CellLabel->"In[1]:=",ExpressionUUID->"9e7e5e60-c0ea-41b5-a7da-6e970047a37b"],
 
 Cell[" ", "Text",
  Editable->False,
@@ -176,16 +176,17 @@ Cell[BoxData[
          RowBox[{"img", ",", 
           RowBox[{"Image", "[", 
            RowBox[{"Clip", "[", "alpha", "]"}], "]"}]}], "]"}]}]}], "]"}]}], 
-    ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+    ";"}], "\[IndentingNewLine]", "\n", 
    RowBox[{"(*", 
-    RowBox[{"Apply", " ", "and", " ", "export"}], "*)"}], "\n", 
+    RowBox[{"Apply", " ", "and", " ", "export"}], "*)"}], 
+   "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"Export", "[", 
      RowBox[{"\"\<./images/MW_transparent_gaia.png\>\"", ",", 
       RowBox[{"makeTransparent", "[", "MW", "]"}]}], "]"}], ";"}], "\n", 
    RowBox[{
     RowBox[{"Export", "[", 
-     RowBox[{"\"\<./images/MW_transparent_small_gaia.png\>\"", ",", 
+     RowBox[{"\"\<./images/MW_transparent_gaia_small.png\>\"", ",", 
       RowBox[{"makeTransparent", "[", "MWsmall", "]"}]}], "]"}], ";"}], 
    "\[IndentingNewLine]", 
    RowBox[{
@@ -195,16 +196,16 @@ Cell[BoxData[
    "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"Export", "[", 
-     RowBox[{"\"\<./images/MW_transparent_annotated_small_gaia.png\>\"", ",", 
+     RowBox[{"\"\<./images/MW_transparent_annotated_gaia_small.png\>\"", ",", 
       RowBox[{"makeTransparent", "[", "MWannotatedsmall", "]"}]}], "]"}], 
     ";"}]}]}]], "Input",
  CellChangeTimes->{
   3.9590163933548355`*^9, {3.9593731192251453`*^9, 3.9593731371272516`*^9}, {
    3.9593758905970325`*^9, 3.959375898742708*^9}, {3.9594711060799103`*^9, 
    3.959471109648223*^9}, 3.990497515890662*^9, {4.005262997886217*^9, 
-   4.005263004965457*^9}, {4.005269131000564*^9, 
-   4.0052691419607844`*^9}},ExpressionUUID->"df5d03dd-0521-4dd0-94c6-\
-b73003da1b20"],
+   4.005263004965457*^9}, {4.005269131000564*^9, 4.0052691419607844`*^9}, {
+   4.007257846922576*^9, 4.007257855344638*^9}},
+ CellLabel->"In[9]:=",ExpressionUUID->"df5d03dd-0521-4dd0-94c6-b73003da1b20"],
 
 Cell[" ", "Text",
  Editable->False,
@@ -217,8 +218,6 @@ Cell[" ", "Text",
  CellFrameColor->RGBColor[0, 0, 1],
  CellSize->{
   Inherited, 3},ExpressionUUID->"4999590b-1400-429a-ab70-a41f06e2e708"],
-
-Cell[CellGroupData[{
 
 Cell[BoxData[
  RowBox[{
@@ -362,19 +361,8 @@ Cell[BoxData[
    4.0052632126271744`*^9}, {4.0052632619593067`*^9, 
    4.0052632722841063`*^9}, {4.0052633163602886`*^9, 4.005263331447175*^9}, {
    4.005263392239339*^9, 4.0052634278845773`*^9}, {4.005269123949735*^9, 
-   4.005269124150846*^9}},ExpressionUUID->"22dfda39-7ca5-4bfe-b1b1-\
-907393deba0d"],
-
-Cell[BoxData[""], "Input",
- CellChangeTimes->{{4.005269223140466*^9, 
-  4.0052692231604366`*^9}},ExpressionUUID->"5587b348-b94f-45b8-8a10-\
-a7b30d049c73"]
-}, Open  ]],
-
-Cell[BoxData[""], "Input",
- CellChangeTimes->{{4.0052640651720934`*^9, 
-  4.005264065188193*^9}},ExpressionUUID->"beac15be-0a22-49e4-8f96-\
-538a6b8a8484"],
+   4.005269124150846*^9}},
+ CellLabel->"In[14]:=",ExpressionUUID->"22dfda39-7ca5-4bfe-b1b1-907393deba0d"],
 
 Cell[" ", "Text",
  Editable->False,
@@ -398,8 +386,8 @@ Cell[BoxData[
   RowBox[{
    RowBox[{
     RowBox[{"imageSize", "=", 
-     RowBox[{"ImageDimensions", "[", "MWSky", "]"}]}], ";"}], "\n", 
-   "\[IndentingNewLine]", 
+     RowBox[{"ImageDimensions", "[", "MWSky", "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
    RowBox[{"(*", 
     RowBox[{
      RowBox[{"Wrap", " ", "l", " ", 
@@ -410,7 +398,7 @@ Cell[BoxData[
       RowBox[{"flip", " ", "left"}], "-", 
       RowBox[{
       "right", " ", "by", " ", "subtracting", " ", "from", " ", "180"}]}]}], 
-    "*)"}], "\[IndentingNewLine]", 
+    "*)"}], "\n", 
    RowBox[{
     RowBox[{"lToX", "[", "l_", "]"}], ":=", 
     RowBox[{"Module", "[", 
@@ -433,7 +421,7 @@ Cell[BoxData[
           RowBox[{"0", ",", 
            RowBox[{"imageSize", "[", 
             RowBox[{"[", "1", "]"}], "]"}]}], "}"}]}], "]"}]}]}], "]"}]}], 
-   "\n", 
+   "\[IndentingNewLine]", 
    RowBox[{"(*", 
     RowBox[{
      RowBox[{
@@ -442,7 +430,7 @@ Cell[BoxData[
      " ", 
      RowBox[{
       RowBox[{"+", "90"}], "\[Degree]", " ", "at", " ", "bottom"}]}], "*)"}], 
-   "\[IndentingNewLine]", 
+   "\n", 
    RowBox[{
     RowBox[{"bToY", "[", "b_", "]"}], ":=", 
     RowBox[{"Rescale", "[", 
@@ -453,8 +441,8 @@ Cell[BoxData[
       RowBox[{"{", 
        RowBox[{"0", ",", 
         RowBox[{"imageSize", "[", 
-         RowBox[{"[", "2", "]"}], "]"}]}], "}"}]}], "]"}]}], 
-   "\[IndentingNewLine]", "\n", 
+         RowBox[{"[", "2", "]"}], "]"}]}], "}"}]}], "]"}]}], "\n", 
+   "\[IndentingNewLine]", 
    RowBox[{
     RowBox[{"pixelCoords", "=", 
      RowBox[{
@@ -509,7 +497,7 @@ Cell[BoxData[
    3.9605831997145853`*^9, {3.9605838946565228`*^9, 3.9605839052782965`*^9}, {
    3.960584720788758*^9, 3.960584723661614*^9}, {3.990497524267848*^9, 
    3.9904975658089247`*^9}},
- CellLabel->"In[22]:=",ExpressionUUID->"366de3b3-6f98-4577-94cb-ed89fbb607e7"]
+ CellLabel->"In[21]:=",ExpressionUUID->"366de3b3-6f98-4577-94cb-ed89fbb607e7"]
 },
 WindowSize->{1171, 958},
 WindowMargins->{{14, Automatic}, {3, Automatic}},
@@ -529,17 +517,13 @@ CellTagsIndex->{}
 Notebook[{
 Cell[558, 20, 915, 15, 291, "Text",ExpressionUUID->"9c6ad554-45b1-4fc0-afaf-40a401631f99"],
 Cell[1476, 37, 331, 10, 6, "Text",ExpressionUUID->"9cfe53d6-bebc-49b6-84ee-560ed05a75ff"],
-Cell[1810, 49, 2995, 74, 380, "Input",ExpressionUUID->"9e7e5e60-c0ea-41b5-a7da-6e970047a37b"],
-Cell[4808, 125, 331, 10, 6, "Text",ExpressionUUID->"6464dd6c-6e4d-4355-882e-6090d2084baa"],
-Cell[5142, 137, 2857, 69, 399, "Input",ExpressionUUID->"df5d03dd-0521-4dd0-94c6-b73003da1b20"],
-Cell[8002, 208, 331, 10, 6, "Text",ExpressionUUID->"4999590b-1400-429a-ab70-a41f06e2e708"],
-Cell[CellGroupData[{
-Cell[8358, 222, 5718, 143, 734, "Input",ExpressionUUID->"22dfda39-7ca5-4bfe-b1b1-907393deba0d"],
-Cell[14079, 367, 154, 3, 28, InheritFromParent,ExpressionUUID->"5587b348-b94f-45b8-8a10-a7b30d049c73"]
-}, Open  ]],
-Cell[14248, 373, 154, 3, 28, "Input",ExpressionUUID->"beac15be-0a22-49e4-8f96-538a6b8a8484"],
-Cell[14405, 378, 331, 10, 6, "Text",ExpressionUUID->"d91fd027-0c98-4a79-a626-fe29e23eba0f"],
-Cell[14739, 390, 4832, 121, 552, "Input",ExpressionUUID->"366de3b3-6f98-4577-94cb-ed89fbb607e7"]
+Cell[1810, 49, 3016, 74, 380, "Input",ExpressionUUID->"9e7e5e60-c0ea-41b5-a7da-6e970047a37b"],
+Cell[4829, 125, 331, 10, 6, "Text",ExpressionUUID->"6464dd6c-6e4d-4355-882e-6090d2084baa"],
+Cell[5163, 137, 2928, 70, 399, "Input",ExpressionUUID->"df5d03dd-0521-4dd0-94c6-b73003da1b20"],
+Cell[8094, 209, 331, 10, 6, "Text",ExpressionUUID->"4999590b-1400-429a-ab70-a41f06e2e708"],
+Cell[8428, 221, 5740, 143, 734, "Input",ExpressionUUID->"22dfda39-7ca5-4bfe-b1b1-907393deba0d"],
+Cell[14171, 366, 331, 10, 6, "Text",ExpressionUUID->"d91fd027-0c98-4a79-a626-fe29e23eba0f"],
+Cell[14505, 378, 4832, 121, 552, "Input",ExpressionUUID->"366de3b3-6f98-4577-94cb-ed89fbb607e7"]
 }
 ]
 *)

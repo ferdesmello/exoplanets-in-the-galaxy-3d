@@ -402,6 +402,8 @@
 
         // Declare these at the top of the script block
         let scene, camera, renderer, controls;
+		let renderRequestId = null;
+		let isInteracting = false;
         let galaxyPlane = null;
         let galaxyHeightMesh = null;
         let galaxyHeightMeshMirror = null;
@@ -411,7 +413,6 @@
         let starfield = null;
 
         init();
-        animate();
 
         //-------------------------------------------------------------------------------
         // Image cache for faster switching
@@ -419,7 +420,7 @@
         
         const preloadImages = [
             './images/MW_transparent_preview_gaia.png',
-            './images/MW_transparent_annotated_preview_gaia.png'
+            './images/MW_transparent_annotated_gaia_preview.png'
         ];
 
         // Enhanced preloading with caching
@@ -473,9 +474,9 @@
             // Scene setup
             scene = new THREE.Scene();
             camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 1000000);
-            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer = new THREE.WebGLRenderer({ antialias: false });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
             document.body.appendChild(renderer.domElement);
 
             document.getElementById('all-checkbox')
@@ -490,6 +491,32 @@
             controls.dampingFactor = 0.5;
             controls.minDistance = 50;
             controls.maxDistance = 400000;
+
+			// User starts interacting with the camera.
+			controls.addEventListener('start', () => {
+				isInteracting = true;
+				requestRender();
+			});
+
+			// User stops interacting.
+			controls.addEventListener('end', () => {
+				isInteracting = false;
+				requestRender();
+			});
+
+			// Camera has changed, including movement caused by damping.
+			controls.addEventListener('change', () => {
+
+				// Update camera matrices before calculating particle depths.
+				camera.updateMatrixWorld();
+
+				// Preserve the existing particle sorting.
+				if (galaxyCloud && galaxyCloud.geometry) {
+					sortParticles(galaxyCloud);
+				}
+
+				requestRender();
+			});
 
             // Galaxy mode listeners
             const galaxyModeRadios = document.querySelectorAll('input[name="galaxy-mode"]');
@@ -512,6 +539,8 @@
 
             // NOW force initial galaxy mode loading UI
             handleGalaxyModeChange({ target: { id: 'galaxy-2d' } });
+
+			requestRender();
         }
 
         //-------------------------------------------------------------------------------
@@ -726,6 +755,8 @@
                 galaxyPlane.rotation.x = -Math.PI / 2;
                 scene.add(galaxyPlane);
             }
+
+			requestRender();
         }
 
         //-------------------------------------------------------------------------------
@@ -734,20 +765,20 @@
 
             if (showAnnotations) {
                 return isMobile
-                    ? './images/MW_transparent_annotated_small_gaia.png'
+                    ? './images/MW_transparent_annotated_gaia_small.png'
                     : './images/MW_transparent_annotated_gaia.png';
             }
 
             return isMobile
-                ? './images/MW_transparent_small_gaia.png'
+                ? './images/MW_transparent_gaia_small.png'
                 : './images/MW_transparent_gaia.png';
         }
 
         //-------------------------------------------------------------------------------
         function createGalaxyPlane(showAnnotations = false, onDone = null, previewOnly = false) {
             const previewPath = showAnnotations
-                ? './images/MW_transparent_annotated_preview_gaia.png'
-                : './images/MW_transparent_preview_gaia.png';
+                ? './images/MW_transparent_annotated_gaia_preview.png'
+                : './images/MW_transparent_gaia_preview.png';
             const highResPath = getGalaxyImagePath(showAnnotations);
 
             const textureLoader = new THREE.TextureLoader();
@@ -783,8 +814,16 @@
             let heightMeshCreated = false;
 
             function finishLoading() {
-                if (colorTextureLoaded && heightMeshCreated && onDone) onDone();
-            }
+				if (colorTextureLoaded && heightMeshCreated) {
+					if (onDone) {
+						onDone();
+					}
+
+					// Render the final scene after the temporary plane
+					// has been removed and the extruded mesh is ready.
+					requestRender();
+				}
+			}
 
             const colorTexture = textureLoader.load(getGalaxyImagePath(), () => {
                 colorTextureLoaded = true;
@@ -793,7 +832,7 @@
                 console.error('Error loading galaxy color texture:', error);
             });
 
-            const heightTexture = textureLoader.load('./images/MW_transparent_small_BW_gaia.png', (texture) => {
+            const heightTexture = textureLoader.load('./images/MW_transparent_gaia_small_BW.png', (texture) => {
                 const widthSegments = 512;
                 const heightSegments = 512;
 
@@ -841,6 +880,8 @@
                 galaxyHeightMesh.renderOrder = 3;
                 scene.add(galaxyHeightMesh);
 
+				requestRender();
+
                 heightMeshCreated = true;
                 finishLoading();
 
@@ -856,13 +897,13 @@
 
             const cloudTexture = await cloudTexturePromise;
             const [nebulaTexture, sprite] = await Promise.all([
-                textureLoader.loadAsync('./images/MW_nebula_mask_small_gaia.png'),
+                textureLoader.loadAsync('./images/MW_nebula_mask_gaia_small.png'),
                 textureLoader.loadAsync('./images/fuzzy_circle_gaia.png')
             ]);
 
             const isMobile = window.matchMedia("(pointer: coarse)").matches;
 
-            const starCount = isMobile ? 50000 : 70000;
+            const starCount = isMobile ? 50000 : 100000;
             const nebulaCount = isMobile ? 5000: 10000;
             const totalCount = starCount + nebulaCount;
 
@@ -898,7 +939,7 @@
                     let posZ = (ry / cloudTexture.image.height - 0.5) * config.galaxySize;
                     
                     let distFromCenter = Math.sqrt(posX*posX + posZ*posZ);
-                    let thickness = Math.max(150, 3000 * Math.exp(-distFromCenter / (config.galaxySize / 5)));
+                    let thickness = Math.max(100, 2500 * Math.exp(-distFromCenter / (config.galaxySize / 5)));
                     
                     let u1 = Math.random(), u2 = Math.random();
                     let posY = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2) * (thickness / 2);
@@ -928,7 +969,7 @@
                     let posZ = (ry / nebulaTexture.image.height - 0.5) * config.galaxySize;
                     
                     let distFromCenter = Math.sqrt(posX*posX + posZ*posZ);
-                    let thickness = 200 * Math.exp(-distFromCenter / (config.galaxySize / 4));
+                    let thickness = 250 * Math.exp(-distFromCenter / (config.galaxySize / 4));
                     
                     let u1 = Math.random(), u2 = Math.random();
                     let posY = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2) * (thickness / 2);
@@ -978,7 +1019,7 @@
                     starAlphaBoost: { value: isMobile ? 2.0 : 1.0 },
                     dustAlphaBoost: { value: isMobile ? 1.6 : 1.0 },
 
-                    pixelRatio: { value: Math.min(window.devicePixelRatio, 2) }
+                    pixelRatio: { value: Math.min(window.devicePixelRatio, 1.5) }
                 },
                 vertexShader: `
                     uniform float pixelRatio;
@@ -1000,7 +1041,7 @@
                         float sizeScale = (vBlend > 0.5) ? dustSize : starSize;
                         float size = sizeScale * pixelRatio * (1000.0 / length(mvPosition.xyz));
 
-                        gl_PointSize = clamp(size, 1.0, 64.0);
+                        gl_PointSize = clamp(size, 1.0, 10.0);
                         gl_Position = projectionMatrix * mvPosition;
                     }
                 `,
@@ -1047,7 +1088,7 @@
         //-------------------------------------------------------------------------------
         function createGalacticHalo() {
             // Create a volumetric ellipsoidal halo using particles
-            const haloParticleCount = 10000;
+            const haloParticleCount = 5000;
             const geometry = new THREE.BufferGeometry();
             const positions = new Float32Array(haloParticleCount * 3);
             const colors = new Float32Array(haloParticleCount * 3);
@@ -1096,7 +1137,7 @@
                 uniforms: {
                     pointTexture: { value: sprite },
                     baseOpacity: { value: 0.003 }, // Very subtle
-                    pixelRatio: { value: Math.min(window.devicePixelRatio, 2) }
+                    pixelRatio: { value: Math.min(window.devicePixelRatio, 1.5) }
                 },
                 vertexShader: `
                     uniform float pixelRatio;
@@ -1244,6 +1285,7 @@
                                 scene.add(galaxyCloud);
                                 galaxyHalo = createGalacticHalo();
                                 hideAllLoadingMessages();
+								requestRender();
                             })
                             .catch(err => console.error(err));
                     }, true);
@@ -1254,6 +1296,8 @@
                     // Do nothing - no galaxy displayed
                     break;
             }
+
+			requestRender();
         }
 
         //-------------------------------------------------------------------------------
@@ -1277,6 +1321,8 @@
                     if (methodPoints[method]) {
                         methodPoints[method].visible = event.target.checked;
                     }
+
+					requestRender();
                 });
             }
         }
@@ -1300,6 +1346,8 @@
             methodCheckboxes.forEach((checkbox) => {
                 checkbox.disabled = allChecked;
             });
+
+			requestRender();
         }
 
         //-------------------------------------------------------------------------------
@@ -1377,28 +1425,32 @@
         }
 
         //-------------------------------------------------------------------------------
-        // Update your existing animate() function
-        function animate() {
-            requestAnimationFrame(animate);
+		function requestRender() {
+			// Avoid scheduling multiple frames simultaneously.
+			if (renderRequestId !== null) return;
 
-            // Only update controls if they have been initialized
-            if (controls) {
-                controls.update();
-            }
+			renderRequestId = requestAnimationFrame(renderFrame);
+		}
 
-            // Only sort particles if galaxyCloud and geometry are fully ready
-            if (galaxyCloud && galaxyCloud.geometry && galaxyCloud.userData.isVolumetric) {
-                // Performance check: sort every 10 frames to avoid lag
-                if (renderer && renderer.info.render.frame % 10 === 0) {
-                    sortParticles(galaxyCloud);
-                }
-            }
+		function renderFrame() {
+			// This frame is now being processed.
+			renderRequestId = null;
 
-            // Only render if the core components are ready
-            if (renderer && scene && camera) {
-                renderer.render(scene, camera);
-            }
-        } 
+			if (!renderer || !scene || !camera) return;
+
+			// OrbitControls updates the camera and applies damping.
+			if (controls) {
+				controls.update();
+			}
+
+			// Render the current scene.
+			renderer.render(scene, camera);
+
+			// Continue rendering while the user is interacting.
+			if (isInteracting) {
+				requestRender();
+			}
+		}
 
         //-------------------------------------------------------------------------------
         // Handle window resize
@@ -1407,7 +1459,7 @@
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
 
-            const dpr = Math.min(window.devicePixelRatio, 2);
+            const dpr = Math.min(window.devicePixelRatio, 1.5);
 
             if (galaxyCloud) {
                 galaxyCloud.material.uniforms.pixelRatio.value = dpr;
@@ -1415,6 +1467,7 @@
             if (galaxyHalo) {
                 galaxyHalo.material.uniforms.pixelRatio.value = dpr;
             }
+			requestRender();
         });
     </script>
 
