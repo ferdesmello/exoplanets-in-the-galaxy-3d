@@ -4,13 +4,13 @@
 
 Thousands of exoplanets have been discovered, most of them not so far from the Sun considering the galactic scale. This distribution is mostly because the methods used for detection can more easily detect exoplanets close to us or exoplanets with certain characteristics, not because all exoplanets are really distributed close to us. Curious about what area of our Galaxy we were able to map for exoplanets, I made this interactive visualization. You may see that, until now, we just mapped a very small region of our Galaxy.
 
-There have been <!--EXOPLANETS-->6473<!--EXOPLANETS--> exoplanets discovered around <!--STARS-->4865<!--STARS--> stars. But only <!--SDIST-->4837<!--SDIST--> of those stars have had their distances to us determined, totaling <!--PDIST-->6445<!--PDIST--> exoplanets in the visualization.
+There have been <!--EXOPLANETS-->6488<!--EXOPLANETS--> exoplanets discovered around <!--STARS-->4877<!--STARS--> stars. But only <!--SDIST-->4849<!--SDIST--> of those stars have had their distances to us determined, totaling <!--PDIST-->6460<!--PDIST--> exoplanets in the visualization.
 
 Access the interactive visualization in your browser going to [https://ferdesmello.github.io/exoplanets-in-the-galaxy-3d/](https://ferdesmello.github.io/exoplanets-in-the-galaxy-3d/) or clicking on the image below.
 
 Also, the files are being update monthly with the newly discovered exoplanets in the [exoplanet archive](https://exoplanetarchive.ipac.caltech.edu/).
 
-Date of the last (automatic) update: <!--LAST_UPDATE-->2026-12-03<!--END_LAST_UPDATE-->
+Date of the last (automatic) update: <!--LAST_UPDATE-->2027-01-01<!--END_LAST_UPDATE-->
 
 ![Update Exoplanet Data](https://github.com/ferdesmello/exoplanets-in-the-galaxy-3d/actions/workflows/update.yml/badge.svg)
 
